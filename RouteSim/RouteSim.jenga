@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+# RouteSim - Jenga Project (inclus dans le workspace via include())
+
+from Jenga import *
+
+with project("RouteSim"):
+    windowedapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["src/**.cpp", "include/**.hpp", "include/**.cpp"])
+    includedirs(["include"])
+
+    nkentseudependson(
+        ["NKCanvas", "NKTime", "NKImage", "NKStream", "NKFont", "NKGui", "NKGlad"],
+        extra_defines=[f"NKENTSEU_ENABLE_VULKAN_BACKEND={1 if WANT_VULKAN else 0}"],
+    )
+
+    with filter("system:Linux && options:linux-backend=xlib || system:Linux && !options:linux-backend && !options:headless"):
+        defines(["NKENTSEU_FORCE_WINDOWING_XLIB_ONLY"])
+        links(["pthread", "X11", "Xrandr", "Xext", "GL"])
+
+    with filter("system:Linux && options:linux-backend=headless || system:Linux && options:headless"):
+        defines(["NKENTSEU_FORCE_WINDOWING_NOOP_ONLY"])
+        links(["pthread"])
+
+    with test():
+        testfiles([
+            "tests/PlacementManuelTests.cpp",
+            "include/PlacementManuel.cpp",
+            "include/PDestrian.cpp",
+            "include/Ressource.cpp",
+            "include/RoadEntity.cpp",
+            "include/Topologie.cpp",
+            "include/Vehicle.cpp",
+        ])
+        testownmain()
