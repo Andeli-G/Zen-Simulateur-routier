@@ -11,6 +11,8 @@ enum class TypeRessource {
 	ZoneConflit,
 	EntreePassagePieton,
 	SortiePassagePieton,
+	EntreeTrottoir,
+	SortieTrottoir,
 	Trottoir,
 	PassagePieton
 };

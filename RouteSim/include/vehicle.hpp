@@ -29,7 +29,10 @@ public:
     bool isEmergency() const;
 
     bool isInRing() const { return inRing_; }
-    void setInRing(bool inRing) { inRing_ = inRing; }
+    void setInRing(bool inRing) {
+        inRing_ = inRing;
+        setNice(inRing ? -1 : 0);
+    }
 
     static bool isEmergencyType(VehicleType type);
     static RoadEntitySpeedProperties speedPropertiesFor(VehicleType type);

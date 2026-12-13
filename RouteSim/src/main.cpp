@@ -1,4 +1,5 @@
 #include "GenerateurTrafic.hpp"
+#include "OrientationVehicule.hpp"
 #include "PDestrian.hpp"
 #include "PlacementManuel.hpp"
 #include "Topologie.hpp"
@@ -26,6 +27,7 @@
 #include <cmath>
 #include <iostream>
 #include <string>
+#include <thread>
 #include <unordered_map>
 
 using namespace nkentseu;
@@ -70,35 +72,48 @@ NkVec2f positionRessource(const Ressource &ressource) {
 	const float uy = std::sin(angle);
 	const float px = -uy;
 	const float py = ux;
+	const bool voieCoteNegatif = position.branche < 2
+		? position.voie == 0
+		: position.voie == 1;
+	const float sensVoie = voieCoteNegatif ? -1.f : 1.f;
 	float rayon = 0.f;
 	float decalageLateral = 0.f;
 
 	switch (ressource.type()) {
 	case TypeRessource::ZoneConflit:
 		rayon = 155.f;
+		decalageLateral = sensVoie * 10.f;
 		break;
 	case TypeRessource::PassagePieton:
 		rayon = 195.f;
 		break;
 	case TypeRessource::EntreePassagePieton:
 		rayon = 230.f;
-		decalageLateral = position.voie == 0 ? -12.f : 12.f;
+		decalageLateral = sensVoie * 12.f;
 		break;
 	case TypeRessource::SortiePassagePieton:
 		rayon = 258.f;
-		decalageLateral = position.voie == 0 ? -12.f : 12.f;
+		decalageLateral = sensVoie * 12.f;
 		break;
 	case TypeRessource::VoieAcces:
 		rayon = 282.f;
-		decalageLateral = position.voie == 0 ? -12.f : 12.f;
+		decalageLateral = sensVoie * 12.f;
 		break;
 	case TypeRessource::VoieSortie:
 		rayon = 282.f;
-		decalageLateral = position.voie == 0 ? -12.f : 12.f;
+		decalageLateral = sensVoie * 12.f;
 		break;
 	case TypeRessource::Trottoir:
-		rayon = position.segment == 0 ? 246.f : 180.f;
-		decalageLateral = 62.f;
+		rayon = 230.f + 14.f * position.segment;
+		decalageLateral = position.voie == 0 ? -62.f : 62.f;
+		break;
+	case TypeRessource::EntreeTrottoir:
+		rayon = 212.f;
+		decalageLateral = position.voie == 0 ? -62.f : 62.f;
+		break;
+	case TypeRessource::SortieTrottoir:
+		rayon = 272.f;
+		decalageLateral = position.voie == 0 ? -62.f : 62.f;
 		break;
 	case TypeRessource::BlocAnneau:
 		break;
@@ -117,6 +132,8 @@ NkColor2D couleurRessource(const Ressource &ressource, bool surItineraire) {
 							 : NkColor2D{194, 75, 181, 255};
 	case TypeRessource::VoieAcces:
 	case TypeRessource::Trottoir:
+	case TypeRessource::EntreeTrottoir:
+	case TypeRessource::SortieTrottoir:
 		return {45, 205, 115, 255};
 	case TypeRessource::VoieSortie:
 	case TypeRessource::EntreePassagePieton:
@@ -197,13 +214,59 @@ void dessinerUsagers(NkRenderWindow &target, const Topologie &topologie,
 	for (const UsagerPlace &usager : placement.usagers()) {
 		if (!usager.entite)
 			continue;
-		const Ressource &ressource = topologie.ressource(usager.ressourceId);
-		const int rang = emplacements[usager.ressourceId]++;
-		NkVec2f point = positionRessource(ressource);
-		const PositionRessource &position = ressource.position();
+		const int ressourceDestination = usager.ressourceId >= 0
+			? usager.ressourceId : usager.ressourcePrecedenteId;
+		const int ressourceDepart = usager.ressourcePrecedenteId >= 0
+			? usager.ressourcePrecedenteId : ressourceDestination;
+		const Ressource &depart = topologie.ressource(ressourceDepart);
+		const Ressource &destination = topologie.ressource(ressourceDestination);
+		const int rang = emplacements[ressourceDestination]++;
+		NkVec2f pointDepart = positionRessource(depart);
+		NkVec2f pointArrivee = positionRessource(destination);
+		if (usager.sortieEnCours) {
+			const PositionRessource &position = depart.position();
+			const float angle = (-90.f + 90.f * position.branche) *
+				kPi / 180.f;
+			pointArrivee.x += std::cos(angle) * 18.f;
+			pointArrivee.y += std::sin(angle) * 18.f;
+		}
+
+		NkVec2f point = pointArrivee;
+		const bool deplacementCirculaire =
+			depart.type() == TypeRessource::BlocAnneau &&
+			destination.type() == TypeRessource::BlocAnneau &&
+			depart.position().voie == destination.position().voie &&
+			(depart.position().segment + Topologie::kBlocsParVoieAnneau - 1) %
+				Topologie::kBlocsParVoieAnneau ==
+				destination.position().segment;
+		if (usager.ressourcePrecedenteId >= 0) {
+			if (deplacementCirculaire) {
+				float indiceBloc = static_cast<float>(depart.position().segment) -
+					usager.progression;
+				if (indiceBloc < 0.f)
+					indiceBloc +=
+						static_cast<float>(Topologie::kBlocsParVoieAnneau);
+				const float angle = (-90.f + 360.f * indiceBloc /
+					static_cast<float>(Topologie::kBlocsParVoieAnneau)) *
+					kPi / 180.f;
+				const float rayon = depart.position().voie == 0 ? 128.f : 82.f;
+				point = {kCentreCarteX + std::cos(angle) * rayon,
+						 kCentreCarteY + std::sin(angle) * rayon};
+			} else {
+				point.x = pointDepart.x +
+					(pointArrivee.x - pointDepart.x) * usager.progression;
+				point.y = pointDepart.y +
+					(pointArrivee.y - pointDepart.y) * usager.progression;
+			}
+		}
+		const PositionRessource &position = destination.position();
+		const float directionX = pointArrivee.x - pointDepart.x;
+		const float directionY = pointArrivee.y - pointDepart.y;
+		const float angleDeplacement = std::atan2(directionY, directionX) *
+			180.f / kPi + 90.f;
 
 		if (usager.entite->getKind() == ProcessKind::Pedestrian) {
-			if (ressource.type() == TypeRessource::PassagePieton) {
+			if (destination.type() == TypeRessource::PassagePieton) {
 				const float angle = (-90.f + 90.f * position.branche) * kPi / 180.f;
 				point.x += -std::sin(angle) * (static_cast<float>(rang) - 3.5f) * 7.f;
 				point.y += std::cos(angle) * (static_cast<float>(rang) - 3.5f) * 7.f;
@@ -211,7 +274,10 @@ void dessinerUsagers(NkRenderWindow &target, const Topologie &topologie,
 				point.x += static_cast<float>(rang % 2) * 14.f - 7.f;
 			}
 			pieton.SetPosition(point);
-			pieton.SetRotation(math::NkAngle(position.branche % 2 == 0 ? 0.f : 90.f));
+			pieton.SetRotation(math::NkAngle(
+				usager.ressourcePrecedenteId >= 0
+					? angleDeplacement
+					: (position.branche % 2 == 0 ? 0.f : 90.f)));
 			target.Draw(static_cast<const NkDrawable &>(pieton));
 			continue;
 		}
@@ -227,9 +293,26 @@ void dessinerUsagers(NkRenderWindow &target, const Topologie &topologie,
 		default: break;
 		}
 
-		const float angle = 90.f + 90.f * position.branche;
+		float angleVehicule =
+			OrientationVehicule::ressourceDegres(destination);
+		if (usager.ressourcePrecedenteId >= 0) {
+			if (deplacementCirculaire) {
+				float indiceBloc = static_cast<float>(depart.position().segment) -
+					usager.progression;
+				if (indiceBloc < 0.f)
+					indiceBloc +=
+						static_cast<float>(Topologie::kBlocsParVoieAnneau);
+				angleVehicule =
+					OrientationVehicule::anneauDegres(indiceBloc);
+			} else {
+				angleVehicule = OrientationVehicule::interpolerDegres(
+					OrientationVehicule::ressourceDegres(depart),
+					OrientationVehicule::ressourceDegres(destination),
+					usager.progression);
+			}
+		}
 		sprite->SetPosition(point);
-		sprite->SetRotation(math::NkAngle(angle));
+		sprite->SetRotation(math::NkAngle(angleVehicule));
 		target.Draw(static_cast<const NkDrawable &>(*sprite));
 	}
 }
@@ -239,6 +322,7 @@ const char *messagePlacement(ResultatPlacement resultat) {
 	case ResultatPlacement::Reussi: return "Usager place";
 	case ResultatPlacement::CapaciteAtteinte: return "Ressource pleine";
 	case ResultatPlacement::PermissionRefusee: return "Placement non autorise";
+	case ResultatPlacement::VoieIncoherente: return "Voie non autorisee pour cette branche";
 	}
 	return "Placement impossible";
 }
@@ -287,7 +371,6 @@ int nkmain(const NkEntryState &) {
 		int moduleActif = 0;
 		int brancheEntree = 0;
 		int brancheSortie = 1;
-		int voieEntree = 0;
 		int branchePieton = 0;
 		int choixPieton = 0;
 		int typeVehiculeSelectionne = 0;
@@ -348,7 +431,8 @@ int nkmain(const NkEntryState &) {
 				VehicleType::Truck, VehicleType::Motorcycle
 			};
 			const ResultatPlacement resultat = placement.placerVehicule(
-				brancheEntree, voieEntree,
+				brancheEntree,
+				Topologie::voieEntreeAutorisee(brancheEntree),
 				types[typeVehiculeSelectionne], brancheSortie);
 			statut = messagePlacement(resultat);
 		};
@@ -376,8 +460,6 @@ int nkmain(const NkEntryState &) {
 				if (modePieton) {
 					const int pas = event->GetKey() == NkKey::NK_UP ? -1 : 1;
 					choixPieton = (choixPieton + pas + 3) % 3;
-				} else {
-					voieEntree = 1 - voieEntree;
 				}
 				break;
 			case NkKey::NK_ENTER:
@@ -439,11 +521,7 @@ int nkmain(const NkEntryState &) {
 			} else if (dans(250.f, 142.f, 35.f, 34.f)) {
 				brancheEntree = (brancheEntree + 1) % 4;
 				modePieton = false;
-			} else if (dans(20.f, 181.f, 125.f, 34.f)) {
-				voieEntree = 0;
-				modePieton = false;
-			} else if (dans(155.f, 181.f, 125.f, 34.f)) {
-				voieEntree = 1;
+			} else if (dans(20.f, 181.f, 260.f, 34.f)) {
 				modePieton = false;
 			} else if (dans(72.f, 217.f, 30.f, 34.f)) {
 				brancheSortie = (brancheSortie + 3) % 4;
@@ -496,8 +574,10 @@ int nkmain(const NkEntryState &) {
 			});
 
 		NkRenderer2D &renderer = target.GetRenderer2D();
-		auto prochainPas = std::chrono::steady_clock::now();
-		constexpr auto intervallePas = std::chrono::milliseconds(400);
+		using HorlogeImage = std::chrono::steady_clock;
+		constexpr auto intervalleImage = std::chrono::microseconds(33333);
+		auto derniereImage = HorlogeImage::now();
+		auto prochaineImage = derniereImage;
 		renderer::NkFont font;
 		NkIRenderer2D *fontRenderer = target.GetRenderer();
 		const bool fontReady = fontRenderer &&
@@ -573,11 +653,13 @@ int nkmain(const NkEntryState &) {
 			if (!running)
 				break;
 
-			const auto maintenant = std::chrono::steady_clock::now();
-			if (maintenant >= prochainPas) {
-				placement.avancer();
-				prochainPas = maintenant + intervallePas;
-			}
+			const auto maintenant = HorlogeImage::now();
+			const float deltaSecondes = std::min(
+				std::chrono::duration<float>(maintenant - derniereImage).count(),
+				0.1f);
+			derniereImage = maintenant;
+			placement.actualiserAnimation(deltaSecondes);
+			placement.avancer();
 
 			if (const auto resultat = generateur.actualiser(maintenant)) {
 				statut = messagePlacement(*resultat);
@@ -586,7 +668,8 @@ int nkmain(const NkEntryState &) {
 			target.Clear(NkColor2D{232, 224, 229, 255});
 			target.Draw(static_cast<const NkDrawable &>(roundaboutSprite));
 			const int ressourceSelectionnee = ressourceChoisie(
-				topologie, modePieton, brancheEntree, voieEntree,
+				topologie, modePieton, brancheEntree,
+				Topologie::voieEntreeAutorisee(brancheEntree),
 				branchePieton, choixPieton);
 			dessinerRessources(renderer, topologie, brancheEntree, brancheSortie,
 							   ressourceSelectionnee);
@@ -619,10 +702,12 @@ int nkmain(const NkEntryState &) {
 						   nomBranche(brancheEntree), true);
 			dessinerBouton(target, renderer, font, fontReady,
 						   {250.f, 142.f, 35.f, 34.f}, ">");
+			const std::string voieEntree = "Voie " +
+				std::to_string(Topologie::voieEntreeAutorisee(brancheEntree) + 1) +
+				" (imposee)";
 			dessinerBouton(target, renderer, font, fontReady,
-						   {20.f, 181.f, 125.f, 34.f}, "Voie 1", voieEntree == 0);
-			dessinerBouton(target, renderer, font, fontReady,
-						   {155.f, 181.f, 125.f, 34.f}, "Voie 2", voieEntree == 1);
+						   {20.f, 181.f, 260.f, 34.f},
+						   voieEntree.c_str(), true);
 			dessinerTexte(target, font, fontReady, "Sortie", 18.f, 218.f, 13u,
 						  NkColor2D{112, 67, 79, 255});
 			dessinerBouton(target, renderer, font, fontReady,
@@ -705,7 +790,7 @@ int nkmain(const NkEntryState &) {
 			dessinerTexte(target, font, fontReady, statut.c_str(), 18.f, 620.f, 12u,
 						  NkColor2D{92, 58, 68, 255});
 			dessinerTexte(target, font, fontReady,
-						  "Deplacement automatique: 1 bloc / 0,4 s",
+						  "Animation ~30 i/s | vehicules et pietons",
 						  18.f, 638.f, 10u, NkColor2D{112, 67, 79, 255});
 			dessinerTexte(target, font, fontReady,
 						  "Fleches: naviguer | Entree: placer | V/P: mode | R: sortie",
@@ -750,6 +835,12 @@ int nkmain(const NkEntryState &) {
 			dessinerTexte(target, font, fontReady, statut.c_str(), 980.f, 610.f,
 						  13u, NkColor2D{112, 67, 79, 255});
 			target.Display();
+
+			prochaineImage += intervalleImage;
+			const auto finImage = HorlogeImage::now();
+			if (prochaineImage <= finImage)
+				prochaineImage = finImage + intervalleImage;
+			std::this_thread::sleep_until(prochaineImage);
 		}
 	}
 

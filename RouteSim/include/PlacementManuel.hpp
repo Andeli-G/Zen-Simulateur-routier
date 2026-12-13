@@ -8,13 +8,19 @@
 enum class ResultatPlacement {
 	Reussi,
 	CapaciteAtteinte,
-	PermissionRefusee
+	PermissionRefusee,
+	VoieIncoherente
 };
 
 struct UsagerPlace {
 	std::unique_ptr<RoadEntity> entite;
 	int ressourceId = -1;
 	int brancheSortie = -1;
+	int voieSortie = 0;
+	int destinationPieton = -1;
+	int ressourcePrecedenteId = -1;
+	float progression = 1.f;
+	bool sortieEnCours = false;
 };
 
 // État minimal du placement manuel : possède les usagers et leurs ressources.
@@ -23,9 +29,11 @@ class PlacementManuel {
 private:
 	const Topologie &topologie_;
 	std::vector<UsagerPlace> usagers_;
+	int prochaineDestinationPieton_ = 1;
 
 	ResultatPlacement ajouter(std::unique_ptr<RoadEntity> entite, int ressourceId,
-						 int brancheSortie = -1);
+						 int brancheSortie = -1, int voieSortie = 0,
+						 int destinationPieton = -1);
 
 public:
 	explicit PlacementManuel(const Topologie &topologie) : topologie_(topologie) {}
@@ -35,6 +43,7 @@ public:
 	ResultatPlacement placerPieton(int branche, int coteTrottoir);
 	ResultatPlacement placerPietonPassage(int branche);
 	int avancer();
+	void actualiserAnimation(float secondes);
 	int nombreUsagersSur(int ressourceId) const;
 	const std::vector<UsagerPlace> &usagers() const { return usagers_; }
 	bool verifier() const;

@@ -27,7 +27,6 @@ std::optional<ResultatPlacement> GenerateurTrafic::actualiser(Horloge::time_poin
 		return std::nullopt;
 
 	std::uniform_int_distribution<int> branche(0, Topologie::kNombreBranches - 1);
-	std::uniform_int_distribution<int> voie(0, 1);
 	std::uniform_int_distribution<int> type(0, 3);
 	constexpr std::array<VehicleType, 4> types = {
 		VehicleType::Car,
@@ -38,10 +37,11 @@ std::optional<ResultatPlacement> GenerateurTrafic::actualiser(Horloge::time_poin
 
 	const int origine = branche(moteurAleatoire_);
 	const int destination = branche(moteurAleatoire_);
+	const int voie = Topologie::voieEntreeAutorisee(origine);
 	const VehicleType typeVehicule = types[static_cast<std::size_t>(type(moteurAleatoire_))];
 
 	const auto intervalle = std::chrono::duration_cast<Horloge::duration>(
 		std::chrono::duration<double>(60.0 / debitVehiculesParMinute_));
 	prochaineArrivee_ = maintenant + intervalle;
-	return placement_.placerVehicule(origine, voie(moteurAleatoire_), typeVehicule, destination);
+	return placement_.placerVehicule(origine, voie, typeVehicule, destination);
 }
