@@ -1,0 +1,88 @@
+[2026-12-15 17:30:48.623] [WRN] [default] [NkContextFactory.cpp:46 in Create] -> [NkContextFactory][DBG] Create begin api=OpenGL
+[2026-12-15 17:30:48.623] [INF] [default] [NkGpuPolicy.cpp:114 in ApplyPreContext] -> [NkGpuPolicy] api=OpenGL pref=Default vendor=Any adapterIndex=-1
+[2026-12-15 17:30:48.623] [WRN] [default] [NkContextFactory.cpp:95 in Create] -> [NkContextFactory][DBG] Context allocated ptr=0x5ba5cdd9ea00
+[2026-12-15 17:30:48.623] [WRN] [default] [NkContextFactory.cpp:97 in Create] -> [NkContextFactory][DBG] Initialize begin
+[2026-12-15 17:30:48.623] [WRN] [default] [NkOpenGLContext.cpp:233 in Initialize] -> [NkOpenGL][DBG] Initialize enter
+[2026-12-15 17:30:48.623] [WRN] [default] [NkOpenGLContext.cpp:238 in Initialize] -> [NkOpenGL][DBG] before mDesc copy
+[2026-12-15 17:30:48.623] [WRN] [default] [NkOpenGLContext.cpp:240 in Initialize] -> [NkOpenGL][DBG] after mDesc copy
+[2026-12-15 17:30:48.631] [WRN] [default] [NkOpenGLContext.cpp:260 in Initialize] -> [NkOpenGL][DBG] surface valid=1 1280x720
+[2026-12-15 17:30:48.694] [INF] [default] [NkOpenGLContext.cpp:1343 in InitGLX] -> [NkOpenGL] GLX OK (GL 4.6 demande)
+
+[2026-12-15 17:30:48.697] [INF] [default] [NkOpenGLContext.cpp:336 in Initialize] -> [NkOpenGL] Ready - Mesa Intel(R) Iris(R) Xe Graphics (ADL GT2) | 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 | Intel
+
+[2026-12-15 17:30:48.697] [WRN] [default] [NkContextFactory.cpp:103 in Create] -> [NkContextFactory][DBG] Initialize success
+[2026-12-15 17:30:48.697] [INF] [default] [NkContextFactory.cpp:105 in Create] -> [NkContextFactory] Context created: OpenGL
+
+[2026-12-15 17:30:48.697] [INF] [default] [NkRenderer2DFactory.cpp:39 in Create] -> [NkRenderer2DFactory] Creating 2D renderer for API: OpenGL
+[2026-12-15 17:30:48.704] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=1 h=1 rgba=0x7ffd08e9c474 -> id=1
+[2026-12-15 17:30:48.704] [INF] [default] [NkOpenGLRenderer2D.cpp:435 in Initialize] -> [NkGL2D] Initialized (white tex=1)
+[2026-12-15 17:30:48.704] [INF] [default] [NkRenderer2DFactory.cpp:102 in Create] -> [NkRenderer2DFactory] 2D renderer created: OpenGL
+[2026-12-15 17:30:48.758] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=600 h=600 rgba=0x7b59c799f010 -> id=2
+[2026-12-15 17:30:48.760] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=100 h=50 rgba=0x5ba5ce5afd10 -> id=3
+[2026-12-15 17:30:48.762] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=160 h=50 rgba=0x5ba5ce5ace80 -> id=4
+[2026-12-15 17:30:48.763] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=162 h=50 rgba=0x5ba5ce5c8fb0 -> id=5
+[2026-12-15 17:30:48.764] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=60 h=30 rgba=0x5ba5ce5f3060 -> id=6
+[2026-12-15 17:30:48.765] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=40 h=40 rgba=0x5ba5ce5f3060 -> id=7
+[2026-12-15 17:30:48.781] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 18px
+
+[2026-12-15 17:30:48.783] [INF] [default] [NkFontAtlas.cpp:790 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 181 points non nuls
+
+[2026-12-15 17:30:48.791] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x5ba5ce697850 -> id=8
+[2026-12-15 17:30:48.803] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 15px
+
+[2026-12-15 17:30:48.804] [INF] [default] [NkFontAtlas.cpp:790 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 118 points non nuls
+
+[2026-12-15 17:30:48.811] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x5ba5ce8a4ad0 -> id=9
+[2026-12-15 17:30:48.823] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 14px
+
+[2026-12-15 17:30:48.825] [INF] [default] [NkFontAtlas.cpp:790 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 116 points non nuls
+
+[2026-12-15 17:30:48.832] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x5ba5ceaa4af0 -> id=10
+[2026-12-15 17:30:48.848] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 13px
+
+[2026-12-15 17:30:48.851] [INF] [default] [NkFontAtlas.cpp:790 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 115 points non nuls
+
+[2026-12-15 17:30:48.860] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x5ba5ceaa4af0 -> id=11
+[2026-12-15 17:30:48.875] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 12px
+
+[2026-12-15 17:30:48.877] [INF] [default] [NkFontAtlas.cpp:790 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 100 points non nuls
+
+[2026-12-15 17:30:48.886] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x5ba5ceda4b20 -> id=12
+[2026-12-15 17:30:48.901] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 11px
+
+[2026-12-15 17:30:48.903] [INF] [default] [NkFontAtlas.cpp:790 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 79 points non nuls
+
+[2026-12-15 17:30:48.912] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x5ba5cefa4b40 -> id=13
+[2026-12-15 17:30:48.928] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 10px
+
+[2026-12-15 17:30:48.930] [INF] [default] [NkFontAtlas.cpp:790 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 70 points non nuls
+
+[2026-12-15 17:30:48.938] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x5ba5cefa4b40 -> id=14
+[2026-12-15 17:30:48.954] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 9px
+
+[2026-12-15 17:30:48.955] [INF] [default] [NkFontAtlas.cpp:790 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 58 points non nuls
+
+[2026-12-15 17:30:48.963] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x5ba5cf2a4b70 -> id=15
+[2026-12-15 17:30:48.976] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 22px
+
+[2026-12-15 17:30:48.978] [INF] [default] [NkFontAtlas.cpp:790 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 250 points non nuls
+
+[2026-12-15 17:30:48.986] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x5ba5cf4a4b90 -> id=16
+[2026-12-15 17:30:51.588] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=7
+[2026-12-15 17:30:51.588] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=6
+[2026-12-15 17:30:51.588] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=5
+[2026-12-15 17:30:51.588] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=4
+[2026-12-15 17:30:51.589] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=3
+[2026-12-15 17:30:51.590] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=2
+[2026-12-15 17:30:51.590] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=8
+[2026-12-15 17:30:51.591] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=9
+[2026-12-15 17:30:51.592] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=10
+[2026-12-15 17:30:51.593] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=11
+[2026-12-15 17:30:51.594] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=12
+[2026-12-15 17:30:51.594] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=13
+[2026-12-15 17:30:51.595] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=14
+[2026-12-15 17:30:51.595] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=15
+[2026-12-15 17:30:51.596] [INF] [default] [NkOpenGLRenderer2D.cpp:832 in DeleteGLTexture] -> [NkGL2D] DeleteGLTexture id=16
+[2026-12-15 17:30:51.597] [INF] [default] [NkOpenGLRenderer2D.cpp:464 in Shutdown] -> [NkGL2D] Shutdown
+[2026-12-15 17:30:51.598] [INF] [default] [NkOpenGLContext.cpp:491 in Shutdown] -> [NkOpenGL] Shutdown OK
+
